@@ -2,7 +2,7 @@
 
 Encurtador de URLs com rastreamento de cliques, construído com **Node.js**, **TypeScript**, **MongoDB** e **Redis**.
 
-[![CI](https://github.com/seu-usuario/shorturl/actions/workflows/ci.yml/badge.svg)](https://github.com/seu-usuario/shorturl/actions/workflows/ci.yml)
+[![CI](https://github.com/maria-brito15/shorturl-express/actions/workflows/ci.yml/badge.svg)](https://github.com/maria-brito15/shorturl-express/actions/workflows/ci.yml)
 
 ---
 
@@ -72,8 +72,8 @@ GET /:code
 
 ```bash
 # Clone o repositório
-git clone https://github.com/seu-usuario/shorturl.git
-cd shorturl
+git clone https://github.com/maria-brito15/shorturl-express.git
+cd shorturl-express
 
 # Copie o arquivo de variáveis de ambiente
 cp .env.example .env

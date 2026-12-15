@@ -2,7 +2,7 @@
 
 A URL shortener with click tracking, built with **Node.js**, **TypeScript**, **MongoDB**, and **Redis**.
 
-[![CI](https://github.com/your-username/shorturl/actions/workflows/ci.yml/badge.svg)](https://github.com/your-username/shorturl/actions/workflows/ci.yml)
+[![CI](https://github.com/maria-brito15/shorturl-express/actions/workflows/ci.yml/badge.svg)](https://github.com/maria-brito15/shorturl-express/actions/workflows/ci.yml)
 
 ---
 
@@ -72,8 +72,8 @@ GET /:code
 
 ```bash
 # Clone the repository
-git clone https://github.com/your-username/shorturl.git
-cd shorturl
+git clone https://github.com/maria-brito15/shorturl-express.git
+cd shorturl-express
 
 # Copy the environment variables file
 cp .env.example .env
