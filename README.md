@@ -1,173 +1,119 @@
-# 🔗 ShortURL
+# ShortURL
 
-Encurtador de URLs com rastreamento de cliques, construído com **Node.js**, **TypeScript**, **MongoDB** e **Redis**.
+**Português** · [English](README.en.md)
+
+Encurtador de URLs com contagem de cliques: uma API REST em Node.js e TypeScript, com MongoDB para os dados, Redis como cache e uma interface web simples.
 
 [![CI](https://github.com/maria-brito15/shorturl-express/actions/workflows/ci.yml/badge.svg)](https://github.com/maria-brito15/shorturl-express/actions/workflows/ci.yml)
+![Node.js](https://img.shields.io/badge/Node.js-20-339933?logo=nodedotjs&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
+![MongoDB](https://img.shields.io/badge/MongoDB-7-47A248?logo=mongodb&logoColor=white)
+![Redis](https://img.shields.io/badge/Redis-7-FF4438?logo=redis&logoColor=white)
 
----
+## Funcionalidades
 
-## ✨ Funcionalidades
+- Gera códigos curtos de 6 caracteres com [nanoid](https://github.com/ai/nanoid)
+- Redireciona a partir do cache em Redis, com validade de 10 minutos
+- Conta os cliques com incremento atômico no MongoDB
+- Valida as URLs recebidas com [Zod](https://zod.dev) antes de chegar ao controller
+- Lista, consulta e remove links pela API
+- Inclui uma interface web servida pelo próprio servidor
 
-- **Encurtamento de URLs** — gera códigos curtos únicos de 6 caracteres via [nanoid](https://github.com/ai/nanoid)
-- **Redirecionamento rápido** — cache em Redis com TTL de 10 minutos para alta performance
-- **Rastreamento de cliques** — contador atômico atualizado a cada acesso
-- **Validação de entrada** — middleware com [Zod](https://zod.dev) rejeita URLs malformadas antes de chegar ao controller
-- **API REST completa** — CRUD de URLs com respostas padronizadas em JSON
-- **Frontend incluído** — interface web servida como estático pelo próprio servidor
-- **Containerizado** — sobe tudo com um único `docker compose up`
+## Tecnologias
 
----
+| Camada | Escolha |
+|---|---|
+| Linguagem | TypeScript 5 em Node.js 20 |
+| Framework | Express 4 |
+| Banco de dados | MongoDB 7, com Mongoose 8 |
+| Cache | Redis 7 |
+| Validação | Zod 3 |
+| Infraestrutura | Docker, Docker Compose e GitHub Actions |
 
-## 🛠 Tecnologias
-
-| Camada            | Tecnologia                |
-| ----------------- | ------------------------- |
-| Runtime           | Node.js 20 + TypeScript 5 |
-| Framework         | Express 4                 |
-| Banco de dados    | MongoDB 7 (Mongoose 8)    |
-| Cache             | Redis 7                   |
-| Validação         | Zod 3                     |
-| Geração de código | nanoid 3                  |
-| Containerização   | Docker + Docker Compose   |
-| CI                | GitHub Actions            |
-
----
-
-## 📐 Arquitetura
-
-```
-src/
-├── server.ts          # Ponto de entrada — inicializa Express, MongoDB e Redis
-├── db.ts              # Conexão com o MongoDB
-├── routes/
-│   └── urlRoutes.ts   # Definição das rotas da API
-├── controllers/
-│   └── urlController.ts  # Lógica de negócio (criar, redirecionar, listar, deletar)
-├── middleware/
-│   └── validateUrl.ts    # Validação do body com Zod
-├── models/
-│   └── Url.ts            # Schema Mongoose (originalUrl, code, clicks)
-└── lib/
-    └── redis.ts          # Cliente Redis com helpers get/set/del
-```
-
-**Fluxo de redirecionamento:**
-
-```
-GET /:code
-    │
-    ├─ Redis HIT  →  redirect 302  (async: incrementa cliques no MongoDB)
-    │
-    └─ Redis MISS →  MongoDB findOneAndUpdate ($inc clicks)
-                          │
-                          ├─ Não encontrado → 404
-                          └─ Encontrado → cacheia no Redis → redirect 302
-```
-
----
-
-## 🚀 Como Rodar
-
-### Com Docker (recomendado)
+## Como executar
 
 ```bash
-# Clone o repositório
 git clone https://github.com/maria-brito15/shorturl-express.git
 cd shorturl-express
-
-# Copie o arquivo de variáveis de ambiente
 cp .env.example .env
+```
 
-# Suba todos os serviços (API + MongoDB + Redis)
+**Com Docker (recomendado):** sobe a API, o MongoDB e o Redis.
+
+```bash
 docker compose up
 ```
 
-A aplicação estará disponível em `http://localhost:3000`.
-
-> **Atenção:** se você tiver o MongoDB instalado localmente na máquina, ele pode estar ocupando a porta 27017 e impedir que o Docker mapeie a porta corretamente. Nesse caso, pare o serviço local antes de subir o compose:
->
-> ```powershell
-> # Windows (PowerShell como Administrador)
-> Stop-Service -Name MongoDB
-> ```
->
-> ```bash
-> # Linux/macOS
-> sudo systemctl stop mongod
-> ```
-
----
-
-### Localmente (sem Docker)
-
-**Pré-requisitos:** Node.js 20+, MongoDB e Redis rodando localmente.
+**Sem Docker:** requer Node.js 20+, MongoDB e Redis em execução na máquina.
 
 ```bash
-# Instale as dependências
 npm install
-
-# Configure as variáveis de ambiente
-cp .env.example .env
-# Edite o .env com suas URLs locais de MongoDB e Redis
-
-# Inicie em modo de desenvolvimento (hot reload)
 npm run dev
 ```
 
----
+A aplicação fica em `http://localhost:3000`.
 
-## ⚙️ Variáveis de Ambiente
+### Variáveis de ambiente
 
-Copie `.env.example` para `.env` e ajuste conforme necessário:
+| Variável | Descrição | Valor no `.env.example` |
+|---|---|---|
+| `PORT` | Porta do servidor | `3000` |
+| `MONGO_URL` | Conexão com o MongoDB | `mongodb://localhost:27017/shorturl` |
+| `REDIS_URL` | Conexão com o Redis | `redis://localhost:6379` |
+| `BASE_URL` | Base usada para montar o link curto | `http://localhost:3000` |
 
-| Variável    | Descrição                                   | Padrão                               |
-| ----------- | ------------------------------------------- | ------------------------------------ |
-| `PORT`      | Porta do servidor                           | `3000`                               |
-| `MONGO_URL` | URI de conexão com o MongoDB                | `mongodb://localhost:27017/shorturl` |
-| `REDIS_URL` | URI de conexão com o Redis                  | `redis://localhost:6379`             |
-| `BASE_URL`  | URL base usada para montar o link encurtado | `http://localhost:3000`              |
+### Scripts
 
----
+| Comando | O que faz |
+|---|---|
+| `npm run dev` | Inicia com hot reload |
+| `npm run typecheck` | Verifica os tipos |
+| `npm run build` | Compila para `dist/` |
+| `npm start` | Executa a versão compilada |
 
-## 🔍 Inspecionando os dados (MongoDB Compass)
+## Estrutura do projeto
 
-O `docker-compose.yml` expõe a porta do MongoDB para que ferramentas externas como o [MongoDB Compass](https://www.mongodb.com/products/compass) possam se conectar:
-
-1. Abra o MongoDB Compass
-2. Conecte com a string: `mongodb://localhost:27017`
-3. Navegue até o banco **shorturl** → coleção **urls**
-
-Cada documento tem a seguinte estrutura:
-
-```json
-{
-  "_id": { "$oid": "..." },
-  "originalUrl": "https://exemplo.com/url-longa",
-  "code": "aB3xYz",
-  "clicks": 3,
-  "createdAt": { "$date": "2026-05-15T17:44:11.229Z" },
-  "updatedAt": { "$date": "2026-05-15T17:44:13.046Z" },
-  "__v": 0
-}
+```
+index.html                  # interface web
+src/
+├── server.ts               # inicializa o Express, o MongoDB e o Redis
+├── db.ts                   # conexão com o MongoDB
+├── routes/urlRoutes.ts     # rotas da API
+├── controllers/urlController.ts  # criar, redirecionar, listar, buscar e remover
+├── middleware/validateUrl.ts     # validação do corpo da requisição
+├── models/Url.ts           # schema do Mongoose
+└── lib/redis.ts            # cliente Redis
 ```
 
-> **Atenção:** se o Compass mostrar a coleção vazia mesmo após criar links, verifique se há um MongoDB local rodando na porta 27017 e conflitando com o do Docker (veja a seção de troubleshooting abaixo).
+### Fluxo de redirecionamento
 
----
-
-## 📡 Endpoints da API
-
-### `POST /api/urls`
-
-Cria um novo link encurtado.
-
-**Body:**
-
-```json
-{ "url": "https://exemplo.com/minha-url-longa" }
+```
+GET /:code
+├─ está no Redis      → 302 (o clique é contado no MongoDB em segundo plano)
+└─ não está no Redis  → busca no MongoDB e conta o clique
+   ├─ não encontrado  → 404
+   └─ encontrado      → grava no Redis → 302
 ```
 
-**Resposta `201`:**
+## API
+
+| Método | Rota | Descrição |
+|---|---|---|
+| `POST` | `/api/urls` | Cria um link curto |
+| `GET` | `/api/urls` | Lista os links, do mais recente ao mais antigo |
+| `GET` | `/api/urls/:code` | Retorna os dados de um link, sem redirecionar |
+| `DELETE` | `/api/urls/:code` | Remove o link e limpa o cache |
+| `GET` | `/:code` | Redireciona para a URL original |
+
+Exemplo de criação:
+
+```bash
+curl -X POST http://localhost:3000/api/urls \
+  -H "Content-Type: application/json" \
+  -d '{"url": "https://exemplo.com/minha-url-longa"}'
+```
+
+Resposta `201`:
 
 ```json
 {
@@ -176,98 +122,24 @@ Cria um novo link encurtado.
   "shortUrl": "http://localhost:3000/aB3xYz",
   "code": "aB3xYz",
   "clicks": 0,
-  "createdAt": "2024-05-14T20:00:00.000Z"
+  "createdAt": "2026-05-15T17:44:11.229Z"
 }
 ```
 
----
+URLs inválidas retornam `400`, e códigos inexistentes retornam `404`.
 
-### `GET /api/urls`
+## Solução de problemas
 
-Lista todas as URLs criadas, ordenadas da mais recente.
-
-**Resposta `200`:**
-
-```json
-{
-  "urls": [ ...objetos de URL... ],
-  "total": 42
-}
-```
-
----
-
-### `GET /api/urls/:code`
-
-Retorna dados de uma URL específica pelo código (sem redirecionar).
-
-**Resposta `200`:** objeto de URL completo com `updatedAt`.
-
----
-
-### `DELETE /api/urls/:code`
-
-Remove a URL do banco e invalida o cache no Redis.
-
-**Resposta `200`:**
-
-```json
-{ "ok": true, "message": "URL \"aB3xYz\" removida" }
-```
-
----
-
-### `GET /:code`
-
-Redireciona para a URL original (`302`). Incrementa o contador de cliques.
-
----
-
-## 🧪 Scripts Disponíveis
+**A porta 27017 está ocupada ou o MongoDB Compass mostra a coleção vazia.** Provavelmente há um MongoDB instalado na máquina usando a mesma porta do container. Pare o serviço local e suba os containers de novo:
 
 ```bash
-npm run dev        # Inicia com hot reload (tsx watch)
-npm run build      # Compila o TypeScript para dist/
-npm start          # Executa o build de produção
-npm run typecheck  # Checa tipos sem emitir arquivos
-npm run lint       # Lint com ESLint
+sudo systemctl stop mongod      # Linux
+Stop-Service -Name MongoDB      # Windows (PowerShell como administrador)
+docker compose down && docker compose up
 ```
+
+Para ver os dados no Compass, conecte em `mongodb://localhost:27017` e abra a coleção `urls` do banco `shorturl`.
 
 ---
 
-## 🔄 CI/CD
-
-O pipeline de CI roda automaticamente em todo push e pull request para a branch `main` via **GitHub Actions**:
-
-1. Instala dependências
-2. Checa tipos com TypeScript (`tsc --noEmit`)
-3. Compila o projeto (`tsc`)
-
----
-
-## 🐛 Troubleshooting
-
-### MongoDB Compass mostra coleção vazia
-
-Você provavelmente tem um MongoDB instalado localmente ocupando a porta 27017. O Compass se conecta a ele em vez do container Docker. Para resolver:
-
-```powershell
-# Windows (PowerShell como Administrador)
-Stop-Service -Name MongoDB
-
-# Para desabilitar o início automático permanentemente:
-Set-Service -Name MongoDB -StartupType Disabled
-```
-
-Depois suba o compose novamente:
-
-```bash
-docker compose down
-docker compose up
-```
-
----
-
-## 📄 Licença
-
-Este projeto foi desenvolvido para fins educacionais e de portfólio.
+Desenvolvido por [Maria Brito](https://mariabdev.netlify.app/)
