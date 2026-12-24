@@ -142,4 +142,4 @@ Para ver os dados no Compass, conecte em `mongodb://localhost:27017` e abra a co
 
 ---
 
-Desenvolvido por [Maria Brito](https://mariabdev.netlify.app/)
+Desenvolvido por [Maria Brito](https://dudabrito.netlify.app/)
